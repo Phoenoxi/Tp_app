@@ -11,424 +11,11 @@ Ce plan découpe le TP « AI Incident Lab » en work items séquentiels. Chaque 
 
 ---
 
-## Spécification technique exacte à implémenter
+## Choix techniques et organisation
 
-Cette section transforme les work items en architecture et liste de tâches vérifiables. Elle utilise **Node.js 20 LTS, Express, EJS, Bulma, Knex, SQLite, Jest et Supertest**.
+Le PDF du TP reste la référence pour les exigences fonctionnelles et les technologies du cours : **Node.js, Express, SQLite/Knex, HTML, CSS, JavaScript/DOM et Bulma**.
 
-### Structure exacte du projet
-
-Créer les dossiers et fichiers suivants à la racine du dépôt :
-
-```text
-Tp_app/
-├── src/
-│   ├── app.js
-│   ├── server.js
-│   ├── config/
-│   │   ├── database.js
-│   │   └── ai.js
-│   ├── controllers/
-│   │   ├── dashboardController.js
-│   │   ├── equipmentController.js
-│   │   ├── incidentController.js
-│   │   └── analysisController.js
-│   ├── middleware/
-│   │   ├── errorHandler.js
-│   │   └── validators.js
-│   ├── routes/
-│   │   ├── index.js
-│   │   ├── equipmentRoutes.js
-│   │   ├── incidentRoutes.js
-│   │   └── analysisRoutes.js
-│   ├── services/
-│   │   ├── equipmentService.js
-│   │   ├── incidentService.js
-│   │   ├── aiService.js
-│   │   ├── analysisService.js
-│   │   └── dashboardService.js
-│   └── views/
-│       ├── layouts/
-│       │   └── main.ejs
-│       ├── partials/
-│       │   ├── head.ejs
-│       │   ├── navbar.ejs
-│       │   ├── footer.ejs
-│       │   └── flash.ejs
-│       ├── dashboard/
-│       │   └── index.ejs
-│       ├── equipment/
-│       │   ├── index.ejs
-│       │   ├── create.ejs
-│       │   └── edit.ejs
-│       ├── incidents/
-│       │   ├── index.ejs
-│       │   ├── create.ejs
-│       │   ├── edit.ejs
-│       │   └── show.ejs
-│       └── analyses/
-│           ├── create.ejs
-│           └── show.ejs
-├── public/
-│   ├── css/
-│   │   └── app.css
-│   └── js/
-│       ├── app.js
-│       ├── incidentFilters.js
-│       └── analysis.js
-├── migrations/
-│   ├── 202609100001_create_equipment.js
-│   ├── 202609100002_create_incidents.js
-│   └── 202609100003_create_analyses.js
-├── seeds/
-│   ├── 001_equipment.js
-│   ├── 002_incidents.js
-│   └── 003_analyses.js
-├── test/
-│   ├── equipment.test.js
-│   ├── incident.test.js
-│   ├── analysis.test.js
-│   └── dashboard.test.js
-├── data/
-│   └── ai-fallback.json
-├── docs/
-│   ├── TEST_PLAN.md
-│   ├── DEMO_CASES.md
-│   └── screenshots/
-├── knexfile.js
-├── package.json
-├── package-lock.json
-├── .env.example
-├── .gitignore
-└── README.md
-```
-
-Ne pas créer ni remettre `node_modules/`, `coverage/` ou un fichier `.env`. La base SQLite remise doit se trouver à `data/ai_incident.db`.
-
-### package.json à créer
-
-Créer ces scripts dans `package.json` :
-
-```json
-{
-  "scripts": {
-    "dev": "node --watch src/server.js",
-    "start": "node src/server.js",
-    "migrate": "knex migrate:latest",
-    "migrate:rollback": "knex migrate:rollback",
-    "seed": "knex seed:run",
-    "db:reset": "knex migrate:rollback --all && knex migrate:latest && knex seed:run",
-    "test": "jest --runInBand"
-  }
-}
-```
-
-Installer :
-
-- `express`
-- `ejs`
-- `bulma`
-- `knex`
-- `sqlite3`
-- `dotenv`
-- `method-override`
-- `express-validator`
-- `node-fetch` si Node.js 20 n'est pas utilisé pour le service IA
-
-Installer en dépendances de développement :
-
-- `jest`
-- `supertest`
-- `cross-env`
-
-### Configuration à créer
-
-Créer `.env.example` avec exactement ces noms :
-
-```dotenv
-PORT=3000
-DATABASE_PATH=./data/ai_incident.db
-AI_PROVIDER=openai
-AI_API_KEY=
-AI_MODEL=gpt-4o-mini
-AI_TIMEOUT_MS=15000
-```
-
-Le fichier `knexfile.js` doit utiliser `process.env.DATABASE_PATH || './data/ai_incident.db'`. Charger `dotenv` avant les migrations. Aucun secret réel ne doit être placé dans `.env.example`, dans Git, dans le rapport ou dans les captures.
-
-### Modèle de données exact
-
-#### Table `equipment`
-
-| Colonne | Type | Règle |
-|---|---|---|
-| `id` | INTEGER PRIMARY KEY | Généré automatiquement |
-| `name` | TEXT NOT NULL | 2 à 100 caractères |
-| `type` | TEXT NOT NULL | 2 à 50 caractères |
-| `ip_address` | TEXT NOT NULL UNIQUE | Adresse IPv4 ou IPv6 valide |
-| `operating_system` | TEXT NOT NULL | 2 à 100 caractères |
-| `location` | TEXT NOT NULL | 2 à 100 caractères |
-| `created_at` | TIMESTAMP NOT NULL | Valeur par défaut SQLite |
-| `updated_at` | TIMESTAMP NOT NULL | Valeur par défaut SQLite |
-
-#### Table `incidents`
-
-| Colonne | Type | Règle |
-|---|---|---|
-| `id` | INTEGER PRIMARY KEY | Généré automatiquement |
-| `equipment_id` | INTEGER NOT NULL | FK vers `equipment.id`, ON DELETE RESTRICT |
-| `title` | TEXT NOT NULL | 5 à 150 caractères |
-| `description` | TEXT NOT NULL | 10 à 5000 caractères |
-| `incident_date` | DATE NOT NULL | Format ISO `YYYY-MM-DD` |
-| `category` | TEXT NOT NULL | Liste autorisée ci-dessous |
-| `priority` | TEXT NOT NULL | `low`, `medium`, `high` |
-| `status` | TEXT NOT NULL | `new`, `investigating`, `resolved` |
-| `created_at` | TIMESTAMP NOT NULL | Valeur par défaut SQLite |
-| `updated_at` | TIMESTAMP NOT NULL | Valeur par défaut SQLite |
-
-Catégories autorisées : `network`, `hardware`, `software`, `security`, `database`, `other`.
-
-Pour l'affichage en français, les libellés sont : réseau, matériel, logiciel, sécurité, base de données, autre.
-
-Grille de priorité :
-
-| Niveau | Critère |
-|---|---|
-| `high` | Arrêt de service, risque de sécurité critique, perte de données probable ou impact utilisateur majeur |
-| `medium` | Dégradation importante limitée à un service ou quelques utilisateurs, sans arrêt général |
-| `low` | Inconfort limité, contournement possible ou impact non urgent |
-
-#### Table `analyses`
-
-| Colonne | Type | Règle |
-|---|---|---|
-| `id` | INTEGER PRIMARY KEY | Généré automatiquement |
-| `incident_id` | INTEGER NOT NULL | FK vers `incidents.id`, ON DELETE RESTRICT |
-| `performed_at` | TIMESTAMP NOT NULL | Date réelle de création |
-| `initial_category` | TEXT NOT NULL | Copie humaine initiale |
-| `initial_priority` | TEXT NOT NULL | Copie humaine initiale |
-| `initial_justification` | TEXT NOT NULL | Minimum 20 caractères |
-| `ai_category` | TEXT | `null` si l'appel a échoué |
-| `ai_priority` | TEXT | `null` si l'appel a échoué |
-| `ai_causes` | TEXT | Tableau JSON de causes |
-| `ai_checks` | TEXT | Tableau JSON de vérifications |
-| `ai_justification` | TEXT | Justification structurée |
-| `ai_context_snapshot` | TEXT NOT NULL | JSON complet du contexte envoyé |
-| `ai_response_snapshot` | TEXT | JSON brut ou normalisé reçu |
-| `final_category` | TEXT | Décision finale |
-| `final_priority` | TEXT | Décision finale |
-| `final_justification` | TEXT | Minimum 20 caractères |
-| `status` | TEXT NOT NULL | `pending`, `succeeded`, `failed` |
-| `critical_case` | TEXT | `accepted`, `corrected`, `uncertain` ou `null` |
-| `created_at` | TIMESTAMP NOT NULL | Valeur par défaut SQLite |
-
-Une analyse est réussie seulement si `status = 'succeeded'`, que les deux suggestions sont valides et qu'une décision finale avec justification est enregistrée.
-
-Une analyse contient une copie indépendante du titre, de la description, de la date, de l'équipement, de la catégorie et de la priorité du moment de l'appel. Modifier ou supprimer l'incident courant ne doit jamais modifier `ai_context_snapshot`, `ai_response_snapshot`, les choix humains ou la décision finale.
-
-La suppression d'un incident est toujours bloquée lorsqu'une ligne existe dans `analyses`. Cette règle doit être appliquée côté interface, route et FK.
-
-### Routes HTTP exactes
-
-Toutes les erreurs de formulaire doivent conserver les valeurs saisies. Toutes les routes de modification doivent valider les données côté serveur. Toutes les erreurs doivent utiliser `src/middleware/errorHandler.js`.
-
-#### Tableau de bord
-
-| Méthode | URL | Action | Vue ou réponse |
-|---|---|---|---|
-| `GET` | `/` | Rediriger vers `/dashboard` | Redirection 302 |
-| `GET` | `/dashboard` | Charger les statistiques | `dashboard/index.ejs` |
-| `GET` | `/api/dashboard` | Retourner les statistiques JSON | JSON 200 |
-
-#### Équipements
-
-| Méthode | URL | Action | Vue ou réponse |
-|---|---|---|---|
-| `GET` | `/equipment` | Liste et recherche `?search=` | `equipment/index.ejs` |
-| `GET` | `/equipment/new` | Afficher le formulaire de création | `equipment/create.ejs` |
-| `POST` | `/equipment` | Créer un équipement | Rediriger `/equipment` ou conserver les erreurs |
-| `GET` | `/equipment/:id/edit` | Afficher le formulaire d'édition | `equipment/edit.ejs` |
-| `POST` | `/equipment/:id/update` | Modifier un équipement | Rediriger `/equipment` ou conserver les erreurs |
-| `POST` | `/equipment/:id/delete` | Supprimer ou refuser la suppression | Rediriger avec message |
-
-Retourner 404 si l'équipement n'existe pas. Retourner 409 avec un message français si des incidents y sont associés.
-
-#### Incidents
-
-| Méthode | URL | Action | Vue ou réponse |
-|---|---|---|---|
-| `GET` | `/incidents` | Liste avec `?status=&priority=&category=&equipmentId=` | `incidents/index.ejs` |
-| `GET` | `/incidents/new` | Afficher le formulaire de création | `incidents/create.ejs` |
-| `POST` | `/incidents` | Créer un incident | Rediriger `/incidents/:id` ou conserver les erreurs |
-| `GET` | `/incidents/:id` | Afficher les détails | `incidents/show.ejs` |
-| `GET` | `/incidents/:id/edit` | Afficher le formulaire d'édition | `incidents/edit.ejs` |
-| `POST` | `/incidents/:id/update` | Modifier un incident | Rediriger `/incidents/:id` ou conserver les erreurs |
-| `POST` | `/incidents/:id/delete` | Supprimer ou refuser selon l'historique | Rediriger avec message |
-
-Retourner 400 pour une catégorie, une priorité, un statut ou un équipement invalide. Retourner 409 pour la suppression d'un incident ayant une analyse.
-
-#### Analyses IA
-
-| Méthode | URL | Action | Vue ou réponse |
-|---|---|---|---|
-| `GET` | `/incidents/:incidentId/analyses/new` | Préparer l'analyse | `analyses/create.ejs` |
-| `POST` | `/incidents/:incidentId/analyses` | Appeler le service IA | Retourner `analyses/show.ejs` ou une erreur conservée |
-| `POST` | `/incidents/:incidentId/analyses/:analysisId/decision` | Enregistrer la décision finale | Rediriger vers l'analyse |
-| `GET` | `/incidents/:incidentId/analyses/:analysisId` | Afficher une analyse détaillée | `analyses/show.ejs` |
-| `GET` | `/incidents/:incidentId/analyses` | Afficher l'historique de l'incident | `analyses/show.ejs` ou une vue historique dédiée |
-
-Ne rendre possible l'appel POST que si `initial_category`, `initial_priority` et `initial_justification` sont présents et valides. En cas d'échec IA, conserver les valeurs humaines en session ou dans le rechargement du formulaire et créer une ligne `status = 'failed'` si le contexte doit être conservé.
-
-#### API JSON facultative mais utile pour les tests
-
-Créer uniquement si elle aide les tests et ne remplace pas les routes de vues :
-
-```text
-GET    /api/equipment
-POST   /api/equipment
-GET    /api/incidents
-POST   /api/incidents
-POST   /api/incidents/:incidentId/analyze
-GET    /api/incidents/:incidentId/analyses
-```
-
-### Format exact du service IA
-
-Créer `src/services/aiService.js`. Il doit :
-
-1. Lire uniquement `AI_API_KEY`, `AI_MODEL` et `AI_TIMEOUT_MS`.
-2. Construire le contexte sans données inutiles.
-3. Demander strictement ce JSON :
-
-```json
-{
-  "category": "network",
-  "priority": "high",
-  "possible_causes": ["cause 1", "cause 2", "cause 3"],
-  "recommended_checks": ["vérification 1", "vérification 2", "vérification 3"],
-  "justification": "courte justification"
-}
-```
-
-4. Valider que `category` appartient aux catégories autorisées.
-5. Valider que `priority` vaut `low`, `medium` ou `high`.
-6. Exiger au moins trois causes et trois vérifications.
-7. Refuser les réponses contenant des champs absents ou des types incorrects.
-8. Retourner une erreur compréhensible pour timeout, clé manquante, panne réseau ou réponse invalide.
-
-Le contexte envoyé à l'API doit contenir au minimum :
-
-```json
-{
-  "incident": {
-    "title": "...",
-    "description": "...",
-    "incident_date": "YYYY-MM-DD",
-    "equipment": {
-      "name": "...",
-      "type": "...",
-      "ip_address": "...",
-      "operating_system": "...",
-      "location": "..."
-    }
-  },
-  "initial_category": "network",
-  "initial_priority": "medium",
-  "initial_justification": "..."
-}
-```
-
-Ne jamais inclure dans le contexte la clé API, une décision finale postérieure ou une donnée secrète.
-
-### Tableau de bord exact
-
-`dashboardService.js` doit exécuter ou calculer :
-
-| Indicateur | Calcul |
-|---|---|
-| Total incidents | Nombre de lignes `incidents` |
-| Incidents nouveaux | `incidents.status = 'new'` |
-| Incidents en analyse | `incidents.status = 'investigating'` |
-| Incidents résolus | `incidents.status = 'resolved'` |
-| Analyses IA | `analyses.status = 'succeeded'` |
-| Accord catégorie | `initial_category = ai_category` parmi les analyses réussies |
-| Désaccord catégorie | `initial_category != ai_category` parmi les analyses réussies |
-| Accord priorité | `initial_priority = ai_priority` parmi les analyses réussies |
-| Désaccord priorité | `initial_priority != ai_priority` parmi les analyses réussies |
-
-Ajouter au moins un graphique avec un CDN Bulma-compatible ou une bibliothèque locale. Une représentation en barres DOM autorisée par `public/js/app.js` est suffisante.
-
-### Jeux de données exacts
-
-Le seed doit créer :
-
-- au moins 8 équipements fictifs;
-- au moins 15 incidents fictifs;
-- au moins 3 équipements avec plusieurs incidents;
-- plusieurs valeurs dans chaque catégorie, priorité et statut;
-- au moins une analyse réussie correspondant à chaque résultat :
-  - accord catégorie;
-  - désaccord catégorie;
-  - accord priorité;
-  - désaccord priorité.
-- exactement les trois cas obligatoires :
-  - `accepted`;
-  - `corrected`;
-  - `uncertain`.
-
-Ajouter dans chaque seed des données visiblement fictives, par exemple `Lab-SRV-01`, `192.0.2.10`, `192.0.2.20`, afin d'éviter toute confusion avec un réseau réel.
-
-### Tests exacts minimaux
-
-Chaque fichier de test doit vérifier au moins les cas suivants :
-
-**equipment.test.js**
-
-- création valide;
-- champs obligatoires manquants;
-- adresse IP invalide;
-- modification;
-- recherche;
-- suppression avec incident associé : 409;
-- suppression sans incident : 302/200.
-
-**incident.test.js**
-
-- création valide;
-- champ obligatoire manquant;
-- catégorie invalide;
-- priorité invalide;
-- statut invalide;
-- équipement inexistant;
-- filtres combinés;
-- suppression sans analyse;
-- suppression avec analyse : 409.
-
-**analysis.test.js**
-
-- appel rejeté sans choix humains complets;
-- appel IA réussi;
-- réponse IA invalide;
-- panne réseau;
-- conservation des saisies;
-- décision finale rejetée sans justification;
-- immuabilité après modification de l'incident.
-
-**dashboard.test.js**
-
-- total incidents;
-- nombres par statut;
-- accords/désaccords catégorie;
-- accords/désaccords priorité;
-- résultats sans modifier les indicateurs après modification d'un incident.
-
-### Défi technique B
-
-Le choix du défi technique B ne doit pas être intégré avant WI-13. Si aucun outil n'est approuvé, proposer **export PDF d'une fiche d'incident** comme choix démontrable :
-
-- bibliothèque : `pdfkit`;
-- route : `GET /incidents/:id/report.pdf`;
-- fichier généré : un PDF contenant les détails, l'historique IA et les décisions finales;
-- test : vérifier une réponse HTTP `200`, un `Content-Type: application/pdf` et des octets non vides.
+Les work items détaillent les livrables attendus et proposent des exemples de fichiers pour aider l’équipe à s’organiser. Les arborescences sont indicatives : les noms, dossiers, routes, schéma de données et organisation des vues peuvent être adaptés par l’équipe, tant que les exigences du TP sont respectées. Aucun moteur de vues ni découpage précis de l’application n’est imposé.
 
 ---
 
@@ -464,6 +51,35 @@ Mettre en place un projet Node.js/Express exploitable par les deux membres de l�
 - Projet Node.js initialisé.
 - Structure de dossiers.
 - Première version du guide d’exécution.
+
+### Fichiers et arborescence proposés
+
+```text
+Tp_app/
+├── src/
+│   ├── app.js
+│   ├── server.js
+│   ├── config/database.js
+│   ├── controllers/
+│   ├── middleware/
+│   ├── routes/index.js
+│   ├── services/
+│   └── views/
+├── public/css/app.css
+├── public/js/app.js
+├── migrations/
+├── seeds/
+├── test/
+├── data/
+├── docs/
+├── knexfile.js
+├── package.json
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+Créer `package-lock.json` après l’installation des dépendances. Ne pas créer de fichier `.env` à remettre ni inclure `node_modules/`.
 
 ---
 
@@ -502,6 +118,20 @@ Définir clairement les écrans et les parcours avant le développement.
 - Maquettes ou dessins des écrans.
 - Liste des pages et actions.
 - Captures finales à reprendre dans le rapport.
+
+### Fichiers et arborescence proposés
+
+```text
+docs/
+├── WI-02/
+│   ├── parcours-utilisateur.md
+│   └── maquettes/
+│       ├── equipements.png
+│       ├── incidents.png
+│       ├── analyse-ia.png
+│       ├── historique.png
+│       └── tableau-de-bord.png
+```
 
 ---
 
@@ -547,6 +177,18 @@ Définir les tables, relations et règles nécessaires au fonctionnement complet
 - Grille de priorité.
 - Règle de suppression des incidents documentée.
 
+### Fichiers et arborescence proposés
+
+```text
+docs/
+├── WI-03/
+│   ├── modele-donnees.md
+│   ├── diagramme-entite-relation.png
+│   └── regles-metier.md
+```
+
+Le schéma décrit les colonnes, types, clés, contraintes, relations et valeurs permises avant d’écrire les migrations.
+
 ---
 
 ## WI-04 — Routes, migrations et insertion des données de démonstration
@@ -584,6 +226,25 @@ Créer la base SQLite et les mécanismes de migration nécessaires.
 - Migrations.
 - Seeds ou script d’initialisation.
 - Base SQLite avec données de démonstration.
+
+### Fichiers et arborescence proposés
+
+```text
+migrations/
+├── 202609100001_create_equipment.js
+├── 202609100002_create_incidents.js
+└── 202609100003_create_analyses.js
+seeds/
+├── 001_equipment.js
+├── 002_incidents.js
+└── 003_analyses.js
+data/
+└── ai_incident.db
+knexfile.js
+package.json
+```
+
+Les scripts de migration et de seed sont exécutables depuis `package.json`. Le fichier SQLite est généré par ces scripts, puis vérifié avant d’être remis.
 
 ---
 
@@ -630,6 +291,24 @@ Permettre la gestion complète des équipements.
 - Routes serveur équipements.
 - Accès Knex/SQLite.
 - Tests CRUD et test de suppression bloquée.
+
+### Fichiers et arborescence proposés
+
+```text
+src/
+├── controllers/equipmentController.js
+├── routes/equipmentRoutes.js
+├── routes/index.js
+├── services/equipmentService.js
+└── views/equipment/
+    ├── index.html
+    ├── create.html
+    └── edit.html
+test/
+└── equipment.test.js
+```
+
+Ajouter le lien Équipements dans `src/views/partials/navbar.html` et utiliser les tables créées par les migrations de WI-04.
 
 ---
 
@@ -684,6 +363,27 @@ Permettre la gestion complète des incidents et leur association à un équipeme
 - Filtres HTML/JavaScript.
 - Tests CRUD, validation et filtres.
 
+### Fichiers et arborescence proposés
+
+```text
+src/
+├── controllers/incidentController.js
+├── routes/incidentRoutes.js
+├── routes/index.js
+├── services/incidentService.js
+└── views/incidents/
+    ├── index.html
+    ├── create.html
+    ├── edit.html
+    └── show.html
+public/js/
+└── incidentFilters.js
+test/
+└── incident.test.js
+```
+
+Ajouter le lien Incidents dans `src/views/partials/navbar.html`; les formulaires doivent charger la liste des équipements depuis le service.
+
 ---
 
 ## WI-07 — Choix du service IA et intégration technique
@@ -735,6 +435,23 @@ Connecter réellement l’application à un service IA externe ou local autoris�
 - Preuve réelle d’un appel réussi.
 - Gestion des erreurs.
 
+### Fichiers et arborescence proposés
+
+```text
+src/
+├── config/ai.js
+└── services/aiService.js
+data/
+└── ai-fallback.json
+test/
+└── aiService.test.js
+.env.example
+package.json
+package-lock.json
+```
+
+Ajouter à `.env.example` les noms des variables nécessaires, sans valeur secrète. Le fichier `.env` local demeure ignoré par Git.
+
 ---
 
 ## WI-08 — Interface d’analyse assistée par IA
@@ -776,6 +493,23 @@ Permettre au technicien de soumettre un incident à l’IA et de lire les résul
 - Page ou panneau d’analyse.
 - Route serveur d’appel IA.
 - États de chargement et d’erreur.
+
+### Fichiers et arborescence proposés
+
+```text
+src/
+├── controllers/analysisController.js
+├── routes/analysisRoutes.js
+├── routes/index.js
+└── views/analyses/
+    └── create.html
+public/js/
+└── analysis.js
+test/
+└── analysis.test.js
+```
+
+Le formulaire d’analyse transmet ses données à Express; la clé du fournisseur IA reste exclusivement côté serveur.
 
 ---
 
@@ -819,6 +553,25 @@ Conserver les choix initiaux et enregistrer une décision finale indépendante.
 - Validation finale.
 - Tables ou champs nécessaires à la décision.
 
+### Fichiers et arborescence proposés
+
+```text
+src/
+├── controllers/analysisController.js
+├── routes/analysisRoutes.js
+├── services/analysisService.js
+└── views/analyses/
+    └── show.html
+migrations/
+└── 202609100004_add_final_decision_to_analyses.js
+seeds/
+└── 003_analyses.js
+test/
+└── analysis.test.js
+```
+
+Créer la migration seulement si le modèle validé en WI-03 ne contient pas déjà les champs de décision finale; ne pas modifier une migration déjà appliquée.
+
 ---
 
 ## WI-10 — Historique immuable des analyses
@@ -854,6 +607,24 @@ Conserver une trace consultable de chaque analyse comme elle existait au moment 
 - Vue historique.
 - Données immuables enregistrées.
 - Test de modification d’un incident après analyse.
+
+### Fichiers et arborescence proposés
+
+```text
+src/
+├── controllers/analysisController.js
+├── routes/analysisRoutes.js
+├── services/analysisService.js
+└── views/analyses/
+    ├── history.html
+    └── show.html
+migrations/
+└── 202609100005_add_analysis_context_snapshot.js
+test/
+└── analysis.test.js
+```
+
+La migration est requise uniquement si les colonnes de copie du contexte ou de réponse IA sont absentes de la table `analyses`.
 
 ---
 
@@ -909,6 +680,21 @@ Préparer et enregistrer les trois cas suivants.
 - Tableaux de contexte/comparaison.
 - Captures pour le rapport et la présentation.
 
+### Fichiers et arborescence proposés
+
+```text
+seeds/
+└── 003_analyses.js
+docs/
+├── DEMO_CASES.md
+└── screenshots/
+    ├── case-accepted.png
+    ├── case-corrected.png
+    └── case-uncertain.png
+```
+
+Les trois analyses doivent être consultables dans l’application après l’exécution des migrations et des seeds.
+
 ---
 
 ## WI-12 — Tableau de bord
@@ -957,6 +743,22 @@ Présenter les statistiques principales de manière dynamique.
 - Graphique ou autre visualisation.
 - Tests des valeurs statistiques.
 
+### Fichiers et arborescence proposés
+
+```text
+src/
+├── controllers/dashboardController.js
+├── routes/index.js
+├── services/dashboardService.js
+└── views/dashboard/index.html
+public/js/
+└── app.js
+test/
+└── dashboard.test.js
+```
+
+Les statistiques sont calculées depuis SQLite dans le service, puis transmises à la vue; le JavaScript du navigateur ne fait que les présenter.
+
 ---
 
 ## WI-13 — Défi technique B
@@ -1003,6 +805,25 @@ Ajouter une fonctionnalité distincte des exigences obligatoires et la rendre d�
 - Capture ou fichier de démonstration.
 - Explication technique.
 
+### Fichiers et arborescence proposés
+
+Pour l’option d’export PDF proposée si aucune autre option n’est approuvée :
+
+```text
+src/
+├── controllers/incidentController.js
+├── routes/incidentRoutes.js
+└── services/incidentReportService.js
+test/
+└── incidentReport.test.js
+docs/
+└── screenshots/defi-technique-b.png
+package.json
+package-lock.json
+```
+
+Si une autre option est choisie, remplacer ces fichiers par les fichiers nécessaires à cette option et faire approuver le choix avant de commencer.
+
 ---
 
 ## WI-14 — Consolidation de l’interface et gestion des erreurs
@@ -1037,6 +858,28 @@ Assembler une application cohérente et fiable.
 - Application complète.
 - Liste des fonctionnalités vérifiées.
 - Capture des erreurs importantes.
+
+### Fichiers et arborescence proposés
+
+```text
+src/
+├── middleware/
+│   ├── errorHandler.js
+│   └── validators.js
+└── views/
+    ├── layouts/main.html
+    └── partials/
+        ├── head.html
+        ├── navbar.html
+        ├── footer.html
+        └── flash.html
+public/css/
+└── app.css
+test/
+└── (mettre à jour les tests des routes et formulaires concernés)
+```
+
+Brancher le gestionnaire d’erreurs dans `src/app.js` après les routes et inclure la navigation commune dans toutes les vues.
 
 ---
 
@@ -1083,6 +926,23 @@ Préparer les tests suivants :
 - Résultats obtenus.
 - Captures numérotées.
 - Liste des erreurs corrigées.
+
+### Fichiers et arborescence proposés
+
+```text
+test/
+├── equipment.test.js
+├── incident.test.js
+├── analysis.test.js
+├── dashboard.test.js
+└── incidentReport.test.js
+docs/
+├── TEST_PLAN.md
+└── screenshots/
+    └── (captures numérotées des scénarios exécutés)
+```
+
+Chaque test automatisé doit utiliser une base dédiée ou réinitialisée; conserver les résultats manuels dans `docs/TEST_PLAN.md`.
 
 ---
 
@@ -1134,6 +994,18 @@ Produire le rapport technique complet exigé.
 - Rapport Word final.
 - Annexe éventuelle de captures ou preuves.
 
+### Fichiers et arborescence proposés
+
+```text
+deliverables/
+├── rapport-technique.docx
+└── annexes/
+    └── captures/
+        └── (captures numérotées référencées dans le rapport)
+```
+
+Le rapport contient les sections obligatoires ci-dessus et ne doit inclure aucune clé API, aucun mot de passe ni donnée confidentielle.
+
 ---
 
 ## WI-17 — Présentation PowerPoint
@@ -1176,6 +1048,17 @@ Préparer une présentation de 10 à 12 minutes suivie d’une vérification ind
 - Jeu de données prêt.
 - Preuve d’appel IA réel.
 
+### Fichiers et arborescence proposés
+
+```text
+deliverables/
+├── presentation.pptx
+└── plan-demonstration.md
+docs/
+└── screenshots/
+    └── (captures utilisées dans les diapositives)
+```
+
 ---
 
 ## WI-18 — Répétition de démonstration et vérification individuelle
@@ -1209,6 +1092,16 @@ Préparer chaque membre à répondre aux questions individuelles et démontrer s
 - Feuille de passages.
 - Liste des questions probables.
 - Séquence de démonstration.
+
+### Fichiers et arborescence proposés
+
+```text
+docs/
+└── rehearsal/
+    ├── repartition-des-passages.md
+    ├── questions-probables.md
+    └── sequence-de-demonstration.md
+```
 
 ---
 
@@ -1248,6 +1141,31 @@ Créer un paquet de remise complet, reproductible et sans fichier inutile.
 - Base SQLite.
 - Rapport Word.
 - Présentation PowerPoint.
+
+### Exemple de structure du paquet
+
+```text
+AI_Incident_Lab.zip
+├── src/
+├── public/
+├── migrations/
+├── seeds/
+├── test/
+├── data/
+│   └── ai_incident.db
+├── docs/
+├── deliverables/
+│   ├── rapport-technique.docx
+│   └── presentation.pptx
+├── knexfile.js
+├── package.json
+├── package-lock.json
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+Ne pas inclure `node_modules/`, `.env`, les clés API ou les fichiers temporaires. Vérifier l’installation et le démarrage du ZIP dans un nouveau dossier avant la remise.
 
 ---
 
