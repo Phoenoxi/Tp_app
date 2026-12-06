@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Équipements — AI Incident Lab</title>
+  <link rel="stylesheet" href="/bulma/bulma.min.css">
+</head>
+<body>
+  <div id="navbar"></div>
+  <section class="section">
+    <div class="container">
+      <div class="level">
+        <div class="level-left"><h1 class="title">Équipements</h1></div>
+        <div class="level-right"><a class="button is-primary" href="/equipment/new">Ajouter un équipement</a></div>
+      </div>
+      <div id="messages"></div>
+      <div class="field is-grouped">
+        <div class="control is-expanded">
+          <input id="search" class="input" type="search" placeholder="Rechercher (nom, IP, système, localisation…)" aria-label="Recherche">
+        </div>
+        <div class="control">
+          <div class="select"><select id="type" aria-label="Filtrer par type"><option value="">Tous les types</option></select></div>
+        </div>
+      </div>
+      <p id="status" class="has-text-grey is-hidden"></p>
+      <div class="table-container">
+        <table class="table is-fullwidth is-striped is-hoverable">
+          <thead>
+            <tr><th>Nom</th><th>Type</th><th>Adresse IP</th><th>Système</th><th>Localisation</th><th>Incidents</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <script src="/js/common.js"></script>
+  <script src="/js/equipment-list.js"></script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modifier un équipement — AI Incident Lab</title>
+  <link rel="stylesheet" href="/bulma/bulma.min.css">
+</head>
+<body data-mode="edit">
+  <div id="navbar"></div>
+  <section class="section">
+    <div class="container" style="max-width: 640px;">
+      <h1 class="title">Modifier un équipement</h1>
+      <div id="messages"></div>
+      <form id="equipment-form" novalidate>
+        <div class="field">
+          <label class="label" for="name">Nom <span class="has-text-danger">*</span></label>
+          <div class="control"><input class="input" id="name" name="name" type="text" maxlength="120" required></div>
+          <p class="help is-danger" data-error="name"></p>
+        </div>
+        <div class="field">
+          <label class="label" for="type">Type (ex. Serveur, Poste de travail) <span class="has-text-danger">*</span></label>
+          <div class="control"><input class="input" id="type" name="type" type="text" maxlength="120" required></div>
+          <p class="help is-danger" data-error="type"></p>
+        </div>
+        <div class="field">
+          <label class="label" for="ip_address">Adresse IP <span class="has-text-danger">*</span></label>
+          <div class="control"><input class="input" id="ip_address" name="ip_address" type="text" maxlength="120" required></div>
+          <p class="help is-danger" data-error="ip_address"></p>
+        </div>
+        <div class="field">
+          <label class="label" for="operating_system">Système d’exploitation <span class="has-text-danger">*</span></label>
+          <div class="control"><input class="input" id="operating_system" name="operating_system" type="text" maxlength="120" required></div>
+          <p class="help is-danger" data-error="operating_system"></p>
+        </div>
+        <div class="field">
+          <label class="label" for="location">Localisation <span class="has-text-danger">*</span></label>
+          <div class="control"><input class="input" id="location" name="location" type="text" maxlength="120" required></div>
+          <p class="help is-danger" data-error="location"></p>
+        </div>
+        <p class="help mb-4"><span class="has-text-danger">*</span> Champs obligatoires</p>
+        <div class="buttons">
+          <button id="submit" class="button is-primary" type="submit">Enregistrer</button>
+          <a class="button is-light" href="/equipment">Annuler</a>
+        </div>
+      </form>
+    </div>
+  </section>
+  <script src="/js/common.js"></script>
+  <script src="/js/equipment-form.js"></script>
+</body>
+</html>
