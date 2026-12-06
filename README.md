@@ -20,7 +20,7 @@ Le fichier `.env` est local et ignoré par Git. Tu peux conserver le port par d�
 ## Démarrer le serveur
 
 ```powershell
-node src/server.js
+npm start
 ```
 
 Ouvre ensuite <http://localhost:3000>. Pour arrêter le serveur, utilise `Ctrl+C` dans le terminal.
@@ -29,14 +29,37 @@ La feuille de style Bulma est servie à <http://localhost:3000/bulma/bulma.min.c
 
 ## Tests
 
-Les tests du TP sont obligatoires. Pour le moment, ils peuvent être exécutés manuellement : démarrer le serveur, essayer les pages et les fonctionnalités dans un navigateur, puis noter les étapes, résultats attendus et résultats obtenus dans `docs/TEST_PLAN.md`.
+Lancer les tests automatisés avec le test runner intégré à Node.js :
 
-Jest et Supertest ne sont nécessaires que si l’équipe choisit d’automatiser les tests. Le script `test` présent dans `package.json` est encore un script provisoire et ne lance pas de tests.
+```powershell
+npm test
+```
+
+Les tests de `test/` vérifient que le serveur répond sur `/` et que la feuille de style Bulma est accessible. Aucun paquet de test externe n’est nécessaire.
 
 ## Base de données
 
-Knex est installé, mais sa configuration SQLite et les migrations/seeds doivent encore être préparées avant de pouvoir appliquer des changements à la base. N’exécute pas de commande de migration avant que le pilote SQLite compatible et les fichiers de migration soient en place.
+La base SQLite est créée à `data/ai_incident.db`. Depuis la racine du projet, utilise :
+
+```powershell
+npm run db:migrate
+npm run db:seed
+```
+
+Pour annuler le dernier lot de migrations :
+
+```powershell
+npm run db:rollback
+```
+
+Pour créer une migration supplémentaire :
+
+```powershell
+npm run db:migrate:make -- nom_de_la_migration
+```
+
+Les seeds contiennent des données fictives de démonstration; ils ne remplacent pas un appel IA réel.
 
 ## Configuration locale
 
-Les variables locales se définissent dans `.env`. Seules les variables réellement utilisées par l’application doivent y être ajoutées. Ne place aucune clé ou autre secret dans `.env.example` ni dans Git.
+Les variables locales se définissent dans `.env`. `PORT` configure le port du serveur et `DB_FILENAME` l’emplacement du fichier SQLite. Ne place aucune clé ou autre secret dans `.env.example` ni dans Git.

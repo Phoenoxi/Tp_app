@@ -182,11 +182,11 @@ Définir les tables, relations et règles nécessaires au fonctionnement complet
 docs/
 ├── WI-03/
 │   ├── modele-donnees.md
-│   ├── diagramme-entite-relation.png
+│   ├── diagramme-entite-relation.mmd
 │   └── regles-metier.md
 ```
 
-Le schéma décrit les colonnes, types, clés, contraintes, relations et valeurs permises avant d’écrire les migrations.
+Le schéma décrit les colonnes, types, clés, contraintes, relations et valeurs permises avant d’écrire les migrations. Le diagramme Mermaid (`.mmd`) peut être exporté en image pour le rapport.
 
 ---
 
@@ -230,9 +230,9 @@ Créer la base SQLite et les mécanismes de migration nécessaires.
 
 ```text
 migrations/
-├── 202609100001_create_equipment.js
-├── 202609100002_create_incidents.js
-└── 202609100003_create_analyses.js
+├── 202612060001_create_equipment.js
+├── 202612060002_create_incidents.js
+└── 202612060003_create_analyses.js
 seeds/
 ├── 001_equipment.js
 ├── 002_incidents.js

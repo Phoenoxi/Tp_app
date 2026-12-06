@@ -1,47 +1,27 @@
-// Update with your config settings.
+const path = require('node:path');
 
-/**
- * @type { Object.<string, import("knex").Knex.Config> }
- */
+require('dotenv').config();
+
 module.exports = {
-
   development: {
     client: 'sqlite3',
     connection: {
-      filename: './dev.sqlite3'
-    }
-  },
-
-  staging: {
-    client: 'postgresql',
-    connection: {
-      database: 'my_db',
-      user:     'username',
-      password: 'password'
+      filename: path.resolve(__dirname, process.env.DB_FILENAME || 'data/ai_incident.db')
     },
+    useNullAsDefault: true,
     pool: {
-      min: 2,
-      max: 10
+      afterCreate(connection, callback) {
+        connection.run('PRAGMA foreign_keys = ON', (error) => {
+          callback(error, connection);
+        });
+      }
     },
     migrations: {
+      directory: path.join(__dirname, 'migrations'),
       tableName: 'knex_migrations'
-    }
-  },
-
-  production: {
-    client: 'postgresql',
-    connection: {
-      database: 'my_db',
-      user:     'username',
-      password: 'password'
     },
-    pool: {
-      min: 2,
-      max: 10
-    },
-    migrations: {
-      tableName: 'knex_migrations'
+    seeds: {
+      directory: path.join(__dirname, 'seeds')
     }
   }
-
 };

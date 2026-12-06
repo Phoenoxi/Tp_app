@@ -1,0 +1,49 @@
+erDiagram
+    EQUIPMENT ||--o{ INCIDENT : "associe"
+    INCIDENT ||--o{ ANALYSES : "conserve historique"
+
+    EQUIPMENT {
+        INTEGER id PK
+        TEXT name
+        TEXT type
+        TEXT ip_address
+        TEXT operating_system
+        TEXT location
+        TEXT created_at
+        TEXT updated_at
+    }
+
+    INCIDENT {
+        INTEGER id PK
+        INTEGER equipment_id FK
+        TEXT title
+        TEXT description
+        TEXT incident_date
+        TEXT category
+        TEXT priority
+        TEXT status
+        TEXT archived_at
+        TEXT created_at
+        TEXT updated_at
+    }
+
+    ANALYSES {
+        INTEGER id PK
+        INTEGER incident_id FK
+        TEXT performed_at
+        TEXT initial_category
+        TEXT initial_priority
+        TEXT initial_justification
+        TEXT context_snapshot_json
+        TEXT ai_status
+        TEXT ai_category
+        TEXT ai_priority
+        TEXT ai_causes_json
+        TEXT ai_checks_json
+        TEXT ai_justification
+        TEXT ai_response_json
+        TEXT final_category
+        TEXT final_priority
+        TEXT final_justification
+        TEXT review_case
+    }
