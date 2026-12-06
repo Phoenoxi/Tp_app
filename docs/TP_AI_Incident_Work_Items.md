@@ -33,9 +33,9 @@ Mettre en place un projet Node.js/Express exploitable par les deux membres de l�
 
 1. Créer la structure du projet.
 2. Initialiser le fichier de dépendances Node.js.
-3. Installer Express, Knex, le pilote SQLite, Bulma et les dépendances prévues pour les tests.
+3. Installer Express, Knex, un pilote SQLite compatible avec Knex et Bulma. Les tests du TP sont obligatoires; seuls les outils de tests automatisés sont facultatifs.
 4. Définir la structure des dossiers pour les routes, vues, contrôleurs, migrations, données et fichiers publics.
-5. Préparer les scripts de démarrage, de migration et d’exécution des tests.
+5. Préparer les scripts de démarrage et de migration, puis documenter la procédure de test. Ajouter un script de tests automatisés seulement si l’équipe choisit un outil de test.
 6. Créer un fichier d’environnement pour la configuration locale.
 7. Prévoir une convention Git simple ou un mode de partage des modifications si aucun dépôt n’est utilisé.
 
@@ -57,29 +57,28 @@ Mettre en place un projet Node.js/Express exploitable par les deux membres de l�
 ```text
 Tp_app/
 ├── src/
-│   ├── app.js
-│   ├── server.js
-│   ├── config/database.js
-│   ├── controllers/
-│   ├── middleware/
-│   ├── routes/index.js
-│   ├── services/
-│   └── views/
-├── public/css/app.css
-├── public/js/app.js
-├── migrations/
-├── seeds/
-├── test/
-├── data/
-├── docs/
-├── knexfile.js
-├── package.json
-├── .env.example
-├── .gitignore
-└── README.md
+│   ├── server.js                 
+│   ├── controllers/             
+│   ├── routes/                   
+│   ├── services/                 
+│   └── views/                    
+├── public/
+│   ├── css/                      
+│   └── js/                       
+├── migrations/                   
+├── seeds/                        
+├── data/                         
+├── test/                        
+├── docs/                         
+├── knexfile.js                   
+├── package.json                  
+├── package-lock.json            
+├── .env.example                  
+├── .gitignore                    
+└── README.md                     # à créer
 ```
 
-Créer `package-lock.json` après l’installation des dépendances. Ne pas créer de fichier `.env` à remettre ni inclure `node_modules/`.
+Compléter les dossiers existants au fil des work items; ne pas créer un second `server.js` ni déplacer `public/` sous `src/`. Les tests manuels et leurs résultats sont consignés dans `docs/TEST_PLAN.md`. Ne pas remettre de fichier `.env` ni inclure `node_modules/`.
 
 ---
 
@@ -879,7 +878,7 @@ test/
 └── (mettre à jour les tests des routes et formulaires concernés)
 ```
 
-Brancher le gestionnaire d’erreurs dans `src/app.js` après les routes et inclure la navigation commune dans toutes les vues.
+Brancher le gestionnaire d’erreurs dans `src/server.js` après l’enregistrement des routes et inclure la navigation commune dans toutes les vues.
 
 ---
 
@@ -892,6 +891,8 @@ Brancher le gestionnaire d’erreurs dans `src/app.js` après les routes et incl
 ### Objectif
 
 Vérifier réellement le fonctionnement de l’application et documenter les résultats.
+
+Les tests sont obligatoires. Ils peuvent être exécutés manuellement; Jest, Supertest et un script `npm test` ne sont nécessaires que si l’équipe choisit d’automatiser les tests.
 
 ### Travail attendu
 
