@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Modifier un incident — AI Incident Lab</title>
+  <link rel="stylesheet" href="/bulma/bulma.min.css">
+</head>
+<body data-mode="edit">
+  <div id="navbar"></div>
+  <section class="section">
+    <div class="container" style="max-width: 720px;">
+      <h1 class="title">Modifier un incident</h1>
+      <div id="messages"></div>
+      <form id="incident-form" novalidate>
+        <div class="field">
+          <label class="label" for="title">Titre <span class="has-text-danger">*</span></label>
+          <div class="control"><input class="input" id="title" name="title" type="text" maxlength="150"></div>
+          <p class="help is-danger" data-error="title"></p>
+        </div>
+        <div class="field">
+          <label class="label" for="description">Description <span class="has-text-danger">*</span></label>
+          <div class="control"><textarea class="textarea" id="description" name="description" rows="5" maxlength="2000"></textarea></div>
+          <p class="help is-danger" data-error="description"></p>
+        </div>
+        <div class="field">
+          <label class="label" for="incident_date">Date <span class="has-text-danger">*</span></label>
+          <div class="control"><input class="input" id="incident_date" name="incident_date" type="date" maxlength="150"></div>
+          <p class="help is-danger" data-error="incident_date"></p>
+        </div>
+        <div class="field">
+          <label class="label" for="equipment_id">Équipement <span class="has-text-danger">*</span></label>
+          <div class="control"><div class="select is-fullwidth"><select id="equipment_id" name="equipment_id"></select></div></div>
+          <p class="help is-danger" data-error="equipment_id"></p>
+        </div>
+        <div class="field">
+          <label class="label" for="category">Catégorie <span class="has-text-danger">*</span></label>
+          <div class="control"><div class="select is-fullwidth"><select id="category" name="category"></select></div></div>
+          <p class="help is-danger" data-error="category"></p>
+        </div>
+        <div class="field">
+          <label class="label" for="priority">Priorité <span class="has-text-danger">*</span></label>
+          <div class="control"><div class="select is-fullwidth"><select id="priority" name="priority"></select></div></div>
+          <p class="help"><strong>Faible</strong> : impact limité, contournement simple. <strong>Moyenne</strong> : dégradation importante d’un service ou d’un groupe d’utilisateurs. <strong>Haute</strong> : interruption d’un service important, risque de sécurité sérieux, perte de données possible ou impact majeur.</p>
+          <p class="help is-danger" data-error="priority"></p>
+        </div>
+        <div class="field">
+          <label class="label" for="status">Statut <span class="has-text-danger">*</span></label>
+          <div class="control"><div class="select is-fullwidth"><select id="status" name="status"></select></div></div>
+          <p class="help is-danger" data-error="status"></p>
+        </div>
+        <p class="help mb-4"><span class="has-text-danger">*</span> Champs obligatoires</p>
+        <div class="buttons">
+          <button id="submit" class="button is-primary" type="submit">Enregistrer</button>
+          <a class="button is-light" href="/incidents">Annuler</a>
+        </div>
+      </form>
+    </div>
+  </section>
+  <script src="/js/common.js"></script>
+  <script src="/js/incidentOptions.js"></script>
+  <script src="/js/incidentForm.js"></script>
+</body>
+</html>

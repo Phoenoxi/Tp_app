@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Incidents — AI Incident Lab</title>
+  <link rel="stylesheet" href="/bulma/bulma.min.css">
+</head>
+<body>
+  <div id="navbar"></div>
+  <section class="section">
+    <div class="container">
+      <div class="level">
+        <div class="level-left"><h1 class="title">Incidents</h1></div>
+        <div class="level-right"><a class="button is-primary" href="/incidents/new">Créer un incident</a></div>
+      </div>
+      <div id="messages"></div>
+      <div class="box">
+        <div class="columns is-multiline">
+          <div class="column is-full">
+            <input id="f-q" class="input" type="search" placeholder="Rechercher dans le titre ou la description…" aria-label="Recherche">
+          </div>
+          <div class="column is-one-third"><div class="select is-fullwidth"><select id="f-status" aria-label="Statut"></select></div></div>
+          <div class="column is-one-third"><div class="select is-fullwidth"><select id="f-priority" aria-label="Priorité"></select></div></div>
+          <div class="column is-one-third"><div class="select is-fullwidth"><select id="f-category" aria-label="Catégorie"></select></div></div>
+          <div class="column is-one-third"><div class="select is-fullwidth"><select id="f-equipment" aria-label="Équipement"></select></div></div>
+          <div class="column is-one-third">
+            <div class="select is-fullwidth">
+              <select id="f-archived" aria-label="Affichage">
+                <option value="active">Incidents actifs</option>
+                <option value="archived">Incidents archivés</option>
+                <option value="all">Actifs et archivés</option>
+              </select>
+            </div>
+          </div>
+          <div class="column is-one-third"><button id="reset" class="button is-light is-fullwidth" type="button">Réinitialiser les filtres</button></div>
+        </div>
+      </div>
+      <p id="count" class="has-text-grey mb-2"></p>
+      <p id="status" class="has-text-grey is-hidden"></p>
+      <div class="table-container">
+        <table class="table is-fullwidth is-striped is-hoverable">
+          <thead>
+            <tr><th>Date</th><th>Titre</th><th>Équipement</th><th>Catégorie</th><th>Priorité</th><th>Statut</th><th>Analyses</th><th>Actions</th></tr>
+          </thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+  <script src="/js/common.js"></script>
+  <script src="/js/incidentOptions.js"></script>
+  <script src="/js/incidentFilters.js"></script>
+</body>
+</html>
