@@ -1,5 +1,6 @@
 const express = require('express');
 const c = require('../controllers/incidentController');
+const a = require('../controllers/analysisController');
 
 const router = express.Router();
 
@@ -17,5 +18,9 @@ router.post('/api/incidents', c.create);
 router.put('/api/incidents/:id', c.update);
 router.delete('/api/incidents/:id', c.remove);
 router.post('/api/incidents/:id/restore', c.restore);
+router.get('/api/incidents/:id/analyses', a.list);
+router.post('/api/incidents/:id/analyses', a.create);
+router.get('/api/incidents/:id/analyses/:analysisId', a.get);
+router.put('/api/incidents/:id/analyses/:analysisId/final', a.finalDecision);
 
 module.exports = router;

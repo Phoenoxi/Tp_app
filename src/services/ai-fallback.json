@@ -1,0 +1,15 @@
+{
+  "category": "other",
+  "priority": "medium",
+  "possible_causes": [
+    "Le fournisseur IA est temporairement indisponible",
+    "La réponse du fournisseur n'a pas pu être validée",
+    "L'infrastructure locale Ollama n'est pas accessible"
+  ],
+  "recommended_checks": [
+    "Vérifier que Ollama est démarré",
+    "Vérifier que le modèle Ollama est téléchargé",
+    "Consulter les journaux du serveur applicatif"
+  ],
+  "justification": "Réponse de démonstration utilisée uniquement après l'échec de l'appel Ollama."
+}

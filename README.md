@@ -60,6 +60,36 @@ npm run db:migrate:make -- nom_de_la_migration
 
 Les seeds contiennent des données fictives de démonstration; ils ne remplacent pas un appel IA réel.
 
+La fiche d’un incident affiche la comparaison technicien/IA, les décisions finales, le contexte figé et l’historique complet des analyses. Les trois cas obligatoires du WI-11 sont décrits dans [`docs/DEMO_CASES.md`](./docs/DEMO_CASES.md).
+
 ## Configuration locale
 
 Les variables locales se définissent dans `.env`. `PORT` configure le port du serveur et `DB_FILENAME` l’emplacement du fichier SQLite. Ne place aucune clé ou autre secret dans `.env.example` ni dans Git.
+
+## Service IA
+
+Le projet utilise Ollama en local pour le défi IA. Ollama permet d’exécuter un modèle sur la machine, sans carte bancaire ni clé API. Les variables `OLLAMA_BASE_URL` et `OLLAMA_MODEL` sont configurées dans `.env`.
+
+Installation:
+```powershell
+irm https://ollama.com/install.ps1 | iex
+```
+Après l’installation d’Ollama, télécharger le modèle prévu par défaut :
+
+
+
+```powershell
+ollama pull llama3.2:3b
+ollama serve
+```
+
+Ollama doit rester démarré pendant les tests de l’application. Si Ollama est indisponible, le serveur conserve une analyse avec l’état `failed` et peut afficher la réponse de démonstration enregistrée dans `src/services/ai-fallback.json`.
+
+Variables disponibles :
+
+- `AI_PROVIDER=ollama` : fournisseur actif;
+- `OLLAMA_BASE_URL=http://127.0.0.1:11434` : URL de l’API Ollama locale;
+- `OLLAMA_MODEL=llama3.2:3b` : modèle téléchargé;
+- `AI_TIMEOUT_MS=30000` : délai maximal d’attente en millisecondes.
+
+Le choix du service et sa justification sont documentés dans [`docs/choix-service-ia.md`](./docs/choix-service-ia.md).

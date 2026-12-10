@@ -7,6 +7,9 @@ const fs = require('node:fs');
 // Base temporaire, définie AVANT de charger l'application.
 const dbFile = path.join(os.tmpdir(), `ai-incident-inc-test-${process.pid}.db`);
 process.env.DB_FILENAME = dbFile;
+process.env.OLLAMA_BASE_URL = 'http://127.0.0.1:65534';
+process.env.OLLAMA_MODEL = 'test-model';
+process.env.AI_TIMEOUT_MS = '1000';
 
 const db = require('../src/db');
 const app = require('../src/app');
@@ -170,6 +173,129 @@ test('options pour les formulaires', async () => {
   assert.equal(data.priorities.length, 3);
   assert.equal(data.statuses.length, 3);
   assert.ok(data.equipment.some((e) => e.name === 'Eq-1'));
+});
+
+test('analyse IA : données initiales conservées lors d’une panne Ollama', async () => {
+  const created = await call('POST', '/api/incidents', incident({ title: 'Analyse en panne' }));
+  assert.equal(created.status, 201);
+
+  const res = await call('POST', `/api/incidents/${created.data.id}/analyses`, {
+    initial_category: 'network',
+    initial_priority: 'high',
+    initial_justification: 'Plusieurs postes sont affectés.'
+  });
+  assert.equal(res.status, 503);
+  assert.ok(res.data.fallback);
+
+  const rows = await db('analyses').where({ incident_id: created.data.id });
+  assert.equal(rows.length, 1);
+  assert.equal(rows[0].ai_status, 'failed');
+  assert.equal(rows[0].initial_category, 'network');
+  assert.equal(rows[0].initial_priority, 'high');
+  assert.equal(rows[0].initial_justification, 'Plusieurs postes sont affectés.');
+  assert.ok(JSON.parse(rows[0].ai_response_json).possible_causes.length >= 3);
+
+  const history = await call('GET', `/api/incidents/${created.data.id}/analyses`);
+  assert.equal(history.status, 200);
+  assert.equal(history.data[0].ai_status, 'failed');
+  assert.equal(history.data[0].initial_justification, 'Plusieurs postes sont affectés.');
+});
+
+test('analyse IA : validation des choix initiaux', async () => {
+  const created = await call('POST', '/api/incidents', incident({ title: 'Analyse invalide' }));
+  const res = await call('POST', `/api/incidents/${created.data.id}/analyses`, {
+    initial_category: 'magie',
+    initial_priority: '',
+    initial_justification: ''
+  });
+  assert.equal(res.status, 400);
+  assert.ok(res.data.errors.initial_category);
+  assert.ok(res.data.errors.initial_priority);
+  assert.ok(res.data.errors.initial_justification);
+  assert.equal((await db('analyses').where({ incident_id: created.data.id })).length, 0);
+});
+
+test('comparaison, décision finale et copie immuable de l’analyse', async () => {
+  const created = await call('POST', '/api/incidents', incident({
+    title: 'Historique immuable',
+    description: 'Description initiale conservée dans le snapshot.'
+  }));
+  const snapshot = JSON.stringify({
+    incident: { title: 'Historique immuable', description: 'Description initiale conservée dans le snapshot.' },
+    equipment: { name: 'Eq-1', type: 'Serveur', ip_address: '192.0.2.1' }
+  });
+  const [analysisId] = await db('analyses').insert({
+    incident_id: created.data.id,
+    performed_at: '2026-12-10T18:00:00.000Z',
+    initial_category: 'network',
+    initial_priority: 'medium',
+    initial_justification: 'Les symptômes initiaux concernent le réseau.',
+    context_snapshot_json: snapshot,
+    ai_status: 'succeeded',
+    ai_category: 'network',
+    ai_priority: 'high',
+    ai_causes_json: JSON.stringify(['Cause 1', 'Cause 2', 'Cause 3']),
+    ai_checks_json: JSON.stringify(['Test 1', 'Test 2', 'Test 3']),
+    ai_justification: 'La panne concerne plusieurs postes.',
+    ai_response_json: JSON.stringify({
+      category: 'network',
+      priority: 'high',
+      possible_causes: ['Cause 1', 'Cause 2', 'Cause 3'],
+      recommended_checks: ['Test 1', 'Test 2', 'Test 3'],
+      justification: 'La panne concerne plusieurs postes.'
+    })
+  });
+
+  const detail = await call('GET', `/api/incidents/${created.data.id}/analyses/${analysisId}`);
+  assert.equal(detail.status, 200);
+  assert.equal(detail.data.category_agreement, true);
+  assert.equal(detail.data.priority_agreement, false);
+  assert.equal(detail.data.full_agreement, false);
+
+  const final = await call('PUT', `/api/incidents/${created.data.id}/analyses/${analysisId}/final`, {
+    final_category: 'network',
+    final_priority: 'high',
+    final_justification: 'Les tests confirment une interruption réseau généralisée.',
+    review_case: 'accepted'
+  });
+  assert.equal(final.status, 200);
+  assert.equal(final.data.final_category, 'network');
+  assert.equal(final.data.review_case, 'accepted');
+
+  await call('PUT', `/api/incidents/${created.data.id}`, incident({
+    title: 'Titre modifié après analyse',
+    description: 'Description modifiée après analyse'
+  }));
+  const unchanged = await call('GET', `/api/incidents/${created.data.id}/analyses/${analysisId}`);
+  assert.equal(unchanged.status, 200);
+  assert.equal(unchanged.data.context_snapshot.incident.description, 'Description initiale conservée dans le snapshot.');
+  assert.equal(unchanged.data.initial_justification, 'Les symptômes initiaux concernent le réseau.');
+  assert.equal(unchanged.data.final_justification, 'Les tests confirment une interruption réseau généralisée.');
+});
+
+test('décision finale : justification obligatoire et valeurs validées', async () => {
+  const created = await call('POST', '/api/incidents', incident({ title: 'Décision invalide' }));
+  const [analysisId] = await db('analyses').insert({
+    incident_id: created.data.id,
+    initial_category: 'software',
+    initial_priority: 'medium',
+    initial_justification: 'Choix provisoire.',
+    context_snapshot_json: '{}',
+    ai_status: 'succeeded',
+    ai_category: 'software',
+    ai_priority: 'medium',
+    ai_justification: 'Suggestion cohérente.'
+  });
+
+  const invalid = await call('PUT', `/api/incidents/${created.data.id}/analyses/${analysisId}/final`, {
+    final_category: 'magie',
+    final_priority: '',
+    final_justification: ''
+  });
+  assert.equal(invalid.status, 400);
+  assert.ok(invalid.data.errors.final_category);
+  assert.ok(invalid.data.errors.final_priority);
+  assert.ok(invalid.data.errors.final_justification);
 });
 
 test('incident inexistant ou id invalide : 404', async () => {

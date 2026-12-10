@@ -19,11 +19,11 @@ after(async () => {
   });
 });
 
-test('GET / retourne le message de disponibilité', async () => {
+test('GET / redirige vers la page des équipements', async () => {
   const response = await fetch(`${baseUrl}/`);
 
   assert.equal(response.status, 200);
-  assert.equal(await response.text(), 'Serveur Express opérationnel');
+  assert.match(await response.text(), /Équipements/);
 });
 
 test('GET /bulma/bulma.min.css sert la feuille de style Bulma', async () => {

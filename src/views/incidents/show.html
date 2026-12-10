@@ -14,6 +14,28 @@
       <div id="messages"></div>
       <table class="table is-fullwidth"><tbody id="details"></tbody></table>
       <div id="actions" class="buttons"></div>
+      <hr>
+      <h2 class="title is-4">Analyse assistée par IA</h2>
+      <form id="analysis-form">
+        <div class="field">
+          <label class="label" for="initial_category">Catégorie initiale</label>
+          <div class="control"><div class="select is-fullwidth"><select id="initial_category" name="initial_category"></select></div></div>
+          <p class="help is-danger" data-analysis-error="initial_category"></p>
+        </div>
+        <div class="field">
+          <label class="label" for="initial_priority">Priorité initiale</label>
+          <div class="control"><div class="select is-fullwidth"><select id="initial_priority" name="initial_priority"></select></div></div>
+          <p class="help is-danger" data-analysis-error="initial_priority"></p>
+        </div>
+        <div class="field">
+          <label class="label" for="initial_justification">Justification initiale</label>
+          <div class="control"><textarea class="textarea" id="initial_justification" name="initial_justification" rows="3" maxlength="2000"></textarea></div>
+          <p class="help is-danger" data-analysis-error="initial_justification"></p>
+        </div>
+        <button id="analyse-button" class="button is-primary" type="submit">Analyser avec Ollama</button>
+      </form>
+      <h2 class="title is-4 mt-5">Historique des analyses</h2>
+      <div id="analysis-history"></div>
     </div>
   </section>
   <script src="/js/common.js"></script>
