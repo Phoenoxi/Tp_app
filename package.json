@@ -5,6 +5,7 @@
   "main": "index.js",
   "scripts": {
     "start": "node src/server.js",
+    "main": "powershell -NoProfile -ExecutionPolicy Bypass -File ./scripts/main.ps1",
     "db:migrate": "knex migrate:latest --knexfile knexfile.js",
     "db:rollback": "knex migrate:rollback --knexfile knexfile.js",
     "db:seed": "knex seed:run --knexfile knexfile.js",

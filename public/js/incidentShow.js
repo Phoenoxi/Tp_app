@@ -110,22 +110,26 @@ document.addEventListener('DOMContentLoaded', async () => {
         box.append(final);
       } else if (!i.archived_at) {
         const finalForm = document.createElement('form');
-        finalForm.className = 'box has-background-light';
+        finalForm.className = 'box has-background-grey-lighter has-text-dark';
         finalForm.innerHTML = `
-          <h4 class="title is-6">Décision finale indépendante</h4>
+          <h4 class="title is-6 has-text-dark">Décision finale indépendante</h4>
           <div class="columns">
             <div class="column">
-              <label class="label" for="final-category-${a.id}">Catégorie finale</label>
-              <div class="control"><div class="select is-fullwidth"><select id="final-category-${a.id}" name="final_category"></select></div></div>
+              <label class="label has-text-dark" for="final-category-${a.id}">Catégorie finale</label>
+              <div class="control"><div class="select is-fullwidth"><select class="has-text-dark" id="final-category-${a.id}" name="final_category"></select></div></div>
             </div>
             <div class="column">
-              <label class="label" for="final-priority-${a.id}">Priorité finale</label>
-              <div class="control"><div class="select is-fullwidth"><select id="final-priority-${a.id}" name="final_priority"></select></div></div>
+              <label class="label has-text-dark" for="final-priority-${a.id}">Priorité finale de l’incident</label>
+              <div class="control"><div class="select is-fullwidth"><select class="has-text-dark" id="final-priority-${a.id}" name="final_priority"></select></div></div>
             </div>
           </div>
           <div class="field">
-            <label class="label" for="final-review-${a.id}">Cas de revue (optionnel)</label>
-            <div class="control"><div class="select is-fullwidth"><select id="final-review-${a.id}" name="review_case">
+            <label class="label has-text-dark" for="incident-status-${a.id}">Statut de l’incident</label>
+            <div class="control"><div class="select is-fullwidth"><select class="has-text-dark" id="incident-status-${a.id}" name="incident_status"></select></div></div>
+          </div>
+          <div class="field">
+            <label class="label has-text-dark" for="final-review-${a.id}">Cas de revue (optionnel)</label>
+            <div class="control"><div class="select is-fullwidth"><select class="has-text-dark" id="final-review-${a.id}" name="review_case">
               <option value="">Aucun</option>
               <option value="accepted">Recommandation acceptée</option>
               <option value="corrected">Recommandation corrigée ou rejetée</option>
@@ -133,16 +137,18 @@ document.addEventListener('DOMContentLoaded', async () => {
             </select></div></div>
           </div>
           <div class="field">
-            <label class="label" for="final-justification-${a.id}">Justification finale</label>
-            <div class="control"><textarea class="textarea" id="final-justification-${a.id}" name="final_justification" rows="3" maxlength="2000"></textarea></div>
+            <label class="label has-text-dark" for="final-justification-${a.id}">Justification finale</label>
+            <div class="control"><textarea class="textarea has-text-dark" id="final-justification-${a.id}" name="final_justification" rows="3" maxlength="2000"></textarea></div>
           </div>
           <p class="help is-danger" data-final-error></p>
           <button class="button is-link" type="submit">Enregistrer la décision finale</button>
         `;
         incidentOptions.fill(finalForm.elements.final_category, opts.categories);
         incidentOptions.fill(finalForm.elements.final_priority, opts.priorities);
+        incidentOptions.fill(finalForm.elements.incident_status, opts.statuses);
         finalForm.elements.final_category.value = a.initial_category;
         finalForm.elements.final_priority.value = a.initial_priority;
+        finalForm.elements.incident_status.value = 'resolved';
 
         const keepButton = document.createElement('button');
         keepButton.type = 'button';
@@ -170,17 +176,18 @@ document.addEventListener('DOMContentLoaded', async () => {
           const payload = {
             final_category: finalForm.elements.final_category.value,
             final_priority: finalForm.elements.final_priority.value,
+            incident_status: finalForm.elements.incident_status.value,
             final_justification: finalForm.elements.final_justification.value,
             review_case: finalForm.elements.review_case.value
           };
           const r = await ui.api('PUT', `/api/incidents/${i.id}/analyses/${a.id}/final`, payload);
           submit.classList.remove('is-loading');
           if (r.ok) {
-            ui.notify(messages, 'is-success', 'Décision finale enregistrée.');
-            await loadHistory();
+            sessionStorage.setItem('flash', 'Décision finale et incident mis à jour.');
+            location.reload();
           } else {
             finalForm.querySelector('[data-final-error]').textContent =
-              r.data?.errors?.final_justification || r.data?.errors?.final_category || r.data?.errors?.final_priority || r.data?.message || 'Décision finale refusée.';
+              r.data?.errors?.final_justification || r.data?.errors?.final_category || r.data?.errors?.final_priority || r.data?.errors?.incident_status || r.data?.message || 'Décision finale refusée.';
           }
         });
         box.append(finalForm);

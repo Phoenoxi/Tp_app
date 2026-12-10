@@ -1,7 +1,7 @@
 const db = require('../db');
 const aiService = require('./aiService');
 const incidentService = require('./incidentService');
-const { CATEGORIES, PRIORITIES, codes } = require('../constants');
+const { CATEGORIES, PRIORITIES, STATUSES, codes } = require('../constants');
 
 class AnalysisValidationError extends Error {
   constructor(errors) {
@@ -38,6 +38,7 @@ function validateFinalInput(input = {}) {
   const errors = {};
   const final_category = typeof input.final_category === 'string' ? input.final_category.trim() : '';
   const final_priority = typeof input.final_priority === 'string' ? input.final_priority.trim() : '';
+  const incident_status = typeof input.incident_status === 'string' ? input.incident_status.trim() : '';
   const final_justification = typeof input.final_justification === 'string' ? input.final_justification.trim() : '';
   const review_case = typeof input.review_case === 'string' ? input.review_case.trim() : '';
 
@@ -47,6 +48,9 @@ function validateFinalInput(input = {}) {
   if (!final_priority) errors.final_priority = 'La décision finale de priorité est obligatoire.';
   else if (!codes(PRIORITIES).includes(final_priority)) errors.final_priority = 'La priorité finale est invalide.';
 
+  if (!incident_status) errors.incident_status = 'Le statut de l’incident est obligatoire.';
+  else if (!codes(STATUSES).includes(incident_status)) errors.incident_status = 'Le statut de l’incident est invalide.';
+
   if (!final_justification) errors.final_justification = 'La justification finale est obligatoire.';
   else if (final_justification.length > 2000) errors.final_justification = 'La justification finale ne doit pas dépasser 2000 caractères.';
 
@@ -55,7 +59,7 @@ function validateFinalInput(input = {}) {
   }
 
   if (Object.keys(errors).length) throw new AnalysisValidationError(errors);
-  return { final_category, final_priority, final_justification, review_case: review_case || null };
+  return { final_category, final_priority, incident_status, final_justification, review_case: review_case || null };
 }
 
 async function getIncidentForAnalysis(id) {
@@ -162,7 +166,16 @@ async function setFinalDecision(incidentId, analysisId, input) {
   }
 
   const final = validateFinalInput(input);
-  await db('analyses').where({ id: analysis.id }).update(final);
+  const updatedAt = new Date().toISOString();
+  const { incident_status, ...decision } = final;
+  await db.transaction(async (trx) => {
+    await trx('analyses').where({ id: analysis.id }).update(decision);
+    await trx('incidents').where({ id: incident.id }).update({
+      status: incident_status,
+      priority: final.final_priority,
+      updated_at: updatedAt
+    });
+  });
   return getById(analysis.id);
 }
 

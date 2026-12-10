@@ -255,12 +255,16 @@ test('comparaison, décision finale et copie immuable de l’analyse', async () 
   const final = await call('PUT', `/api/incidents/${created.data.id}/analyses/${analysisId}/final`, {
     final_category: 'network',
     final_priority: 'high',
+    incident_status: 'resolved',
     final_justification: 'Les tests confirment une interruption réseau généralisée.',
     review_case: 'accepted'
   });
   assert.equal(final.status, 200);
   assert.equal(final.data.final_category, 'network');
   assert.equal(final.data.review_case, 'accepted');
+  const resolvedIncident = await call('GET', `/api/incidents/${created.data.id}`);
+  assert.equal(resolvedIncident.data.status, 'resolved');
+  assert.equal(resolvedIncident.data.priority, 'high');
 
   await call('PUT', `/api/incidents/${created.data.id}`, incident({
     title: 'Titre modifié après analyse',
@@ -290,12 +294,16 @@ test('décision finale : justification obligatoire et valeurs validées', async 
   const invalid = await call('PUT', `/api/incidents/${created.data.id}/analyses/${analysisId}/final`, {
     final_category: 'magie',
     final_priority: '',
+    incident_status: 'closed',
     final_justification: ''
   });
   assert.equal(invalid.status, 400);
   assert.ok(invalid.data.errors.final_category);
   assert.ok(invalid.data.errors.final_priority);
+  assert.ok(invalid.data.errors.incident_status);
   assert.ok(invalid.data.errors.final_justification);
+  const unchanged = await call('GET', `/api/incidents/${created.data.id}`);
+  assert.equal(unchanged.data.status, 'new');
 });
 
 test('incident inexistant ou id invalide : 404', async () => {

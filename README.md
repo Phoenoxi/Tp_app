@@ -17,6 +17,16 @@ Copy-Item .env.example .env
 
 Le fichier `.env` est local et ignoré par Git. Tu peux conserver le port par défaut (`3000`) ou le modifier dans `.env`.
 
+## Lancement automatique
+
+Pour installer les dépendances, préparer `.env`, migrer la base, charger les données de démonstration, démarrer Ollama si disponible et lancer l’application :
+
+```powershell
+npm run main
+```
+
+Puis ouvre <http://localhost:3000/incidents>.
+
 ## Démarrer le serveur
 
 ```powershell
