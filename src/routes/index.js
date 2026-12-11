@@ -8,5 +8,8 @@ router.get('/partials/navbar', (req, res) =>
 );
 router.use(require('./equipmentRoutes'));
 router.use(require('./incidentRoutes'));
+router.use(require('./equipmentRoutes'));
+router.use(require('./incidentRoutes'));
+router.use(require('./dashboardRoutes')); 
 
 module.exports = router;

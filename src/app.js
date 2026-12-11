@@ -9,7 +9,7 @@ app.use(express.json());
 app.use(express.static(path.join(__dirname, '..', 'public')));
 app.use('/bulma', express.static(path.join(__dirname, '..', 'node_modules', 'bulma', 'css')));
 
-app.get('/', (req, res) => res.redirect('/equipment'));
+app.get('/', (req, res) => res.redirect('/dashboard'));
 app.use(require('./routes'));
 
 // 404 puis erreur générale
