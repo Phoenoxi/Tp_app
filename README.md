@@ -72,6 +72,8 @@ Les seeds contiennent des données fictives de démonstration; ils ne remplacent
 
 La fiche d’un incident affiche la comparaison technicien/IA, les décisions finales, le contexte figé et l’historique complet des analyses. Les trois cas obligatoires du WI-11 sont décrits dans [`docs/DEMO_CASES.md`](./docs/DEMO_CASES.md).
 
+Le WI-13 ajoute une notification du navigateur à la réception d’une réponse réelle d’Ollama. Voir [`docs/DEFI_TECHNIQUE_B.md`](./docs/DEFI_TECHNIQUE_B.md) pour le fonctionnement et la procédure de démonstration.
+
 ## Configuration locale
 
 Les variables locales se définissent dans `.env`. `PORT` configure le port du serveur et `DB_FILENAME` l’emplacement du fichier SQLite. Ne place aucune clé ou autre secret dans `.env.example` ni dans Git.

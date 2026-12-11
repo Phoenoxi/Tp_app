@@ -225,11 +225,13 @@ document.addEventListener('DOMContentLoaded', async () => {
       initial_priority: analysisForm.elements.initial_priority.value,
       initial_justification: analysisForm.elements.initial_justification.value
     };
+    const notificationPermission = await browserNotification.requestPermission();
     const r = await ui.api('POST', `/api/incidents/${i.id}/analyses`, payload);
     analyseButton.classList.remove('is-loading');
 
     if (r.ok) {
       ui.notify(messages, 'is-success', 'Analyse IA enregistrée avec succès.');
+      if (notificationPermission) browserNotification.show(r.data, i.title);
       i.analysis_count = String(Number(i.analysis_count) + 1);
       await loadHistory();
       return;
