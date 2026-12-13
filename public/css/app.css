@@ -270,6 +270,14 @@ h2.title.is-5, .section-title { font-size: 1.15rem; font-weight: 800; color: var
 .help.is-danger { font-weight: 600; color: var(--red-fg); }
 .required-note { margin-bottom: 1rem; font-size: 0.78rem; color: var(--c-muted); }
 .form-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.4rem; padding-top: 1.4rem; border-top: 1px solid var(--c-border); }
+.priority-guide { margin-top: -0.25rem; font-size: 0.82rem; color: var(--c-ink-soft); }
+.priority-guide summary { cursor: pointer; font-weight: 700; }
+.priority-guide .help { margin-top: 0.5rem; line-height: 1.6; }
+.analysis-card { margin-bottom: 1rem; padding: 1.25rem; }
+.analysis-card > .title.is-6 { margin-bottom: 0.8rem; }
+.analysis-decision { margin-top: 1rem; padding: 1.1rem; border: 1px solid var(--c-border); border-radius: 0.8rem; background: var(--c-bg); }
+.analysis-decision .columns { margin-top: 0; }
+.analysis-decision .field:last-of-type { margin-bottom: 0.5rem; }
 
 /* ---------- 8. Boutons ---------- */
 .button {

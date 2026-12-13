@@ -56,7 +56,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   function formatAnalysis(a) {
     const box = document.createElement('div');
-    box.className = 'box';
+    box.className = 'box analysis-card';
     const heading = document.createElement('h3');
     heading.className = 'title is-6';
     heading.textContent = `${new Date(a.performed_at).toLocaleString('fr-CA')} — ${a.ai_status === 'succeeded' ? 'Réussie' : a.ai_status === 'failed' ? 'Échouée' : 'En attente'}`;
@@ -110,7 +110,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         box.append(final);
       } else if (!i.archived_at) {
         const finalForm = document.createElement('form');
-        finalForm.className = 'box has-background-grey-lighter has-text-dark';
+        finalForm.className = 'analysis-decision';
         finalForm.innerHTML = `
           <h4 class="title is-6 has-text-dark">Décision finale indépendante</h4>
           <div class="columns">

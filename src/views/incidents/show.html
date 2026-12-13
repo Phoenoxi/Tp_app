@@ -1,44 +1,100 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="theme-light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Détails de l’incident — AI Incident Lab</title>
+  <title>Fiche incident — AI Incident Lab</title>
   <link rel="stylesheet" href="/bulma/bulma.min.css">
+  <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
   <div id="navbar"></div>
-  <section class="section">
-    <div class="container" style="max-width: 840px;">
-      <h1 id="title" class="title">Incident</h1>
-      <div id="messages"></div>
-      <table class="table is-fullwidth"><tbody id="details"></tbody></table>
-      <div id="actions" class="buttons"></div>
-      <hr>
-      <h2 class="title is-4">Analyse assistée par IA</h2>
-      <form id="analysis-form">
-        <div class="field">
-          <label class="label" for="initial_category">Catégorie initiale</label>
-          <div class="control"><div class="select is-fullwidth"><select id="initial_category" name="initial_category"></select></div></div>
-          <p class="help is-danger" data-analysis-error="initial_category"></p>
-        </div>
-        <div class="field">
-          <label class="label" for="initial_priority">Priorité initiale</label>
-          <div class="control"><div class="select is-fullwidth"><select id="initial_priority" name="initial_priority"></select></div></div>
-          <p class="help is-danger" data-analysis-error="initial_priority"></p>
-        </div>
-        <div class="field">
-          <label class="label" for="initial_justification">Justification initiale</label>
-          <div class="control"><textarea class="textarea" id="initial_justification" name="initial_justification" rows="3" maxlength="2000"></textarea></div>
-          <p class="help is-danger" data-analysis-error="initial_justification"></p>
-        </div>
-        <button id="analyse-button" class="button is-primary" type="submit">Analyser avec Ollama</button>
-        <p class="help">À la première analyse, autorisez les notifications du navigateur pour être averti de la réponse.</p>
-      </form>
-      <h2 class="title is-4 mt-5">Historique des analyses</h2>
-      <div id="analysis-history"></div>
+  <main class="main">
+    <header class="page-head">
+      <div>
+        <p class="eyebrow">Incidents / Fiche</p>
+        <h1 id="title" class="page-title">Incident</h1>
+        <p class="page-lead">Consultez les détails, l’analyse et l’historique de ce signalement.</p>
+      </div>
+      <div id="actions" class="page-actions"></div>
+    </header>
+
+    <div id="messages"></div>
+
+    <div class="columns is-variable is-5">
+      <div class="column is-6">
+        <section class="surface surface--flush">
+          <div class="surface-head">
+            <h2 class="surface-title">Détails de l’incident</h2>
+          </div>
+          <div class="table-container">
+            <table class="table is-fullwidth">
+              <tbody id="details"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <div class="column is-6">
+        <section class="surface">
+          <h2 class="surface-title">Analyse assistée par IA</h2>
+          <p class="muted mb-4">Indiquez votre évaluation avant de demander une suggestion à Ollama.</p>
+          <form id="analysis-form" novalidate>
+            <div class="columns">
+              <div class="column">
+                <div class="field">
+                  <label class="label" for="initial_category">Catégorie initiale <span class="has-text-danger">*</span></label>
+                  <div class="control">
+                    <div class="select is-fullwidth">
+                      <select id="initial_category" name="initial_category"></select>
+                    </div>
+                  </div>
+                  <p class="help is-danger" data-analysis-error="initial_category"></p>
+                </div>
+              </div>
+              <div class="column">
+                <div class="field">
+                  <label class="label" for="initial_priority">Priorité initiale <span class="has-text-danger">*</span></label>
+                  <div class="control">
+                    <div class="select is-fullwidth">
+                      <select id="initial_priority" name="initial_priority"></select>
+                    </div>
+                  </div>
+                  <p class="help is-danger" data-analysis-error="initial_priority"></p>
+                </div>
+              </div>
+            </div>
+            <details class="priority-guide">
+              <summary>Repères pour choisir la priorité</summary>
+              <p class="help">
+                <strong>Faible</strong> : impact limité, contournement simple.
+                <strong>Moyenne</strong> : dégradation importante d’un service ou d’un groupe d’utilisateurs.
+                <strong>Haute</strong> : interruption d’un service important, risque de sécurité sérieux, perte de données possible ou impact majeur.
+              </p>
+            </details>
+            <div class="field mt-4">
+              <label class="label" for="initial_justification">Justification initiale <span class="has-text-danger">*</span></label>
+              <div class="control">
+                <textarea class="textarea" id="initial_justification" name="initial_justification" rows="4" maxlength="2000" placeholder="Décrivez les faits qui motivent votre évaluation."></textarea>
+              </div>
+              <p class="help is-danger" data-analysis-error="initial_justification"></p>
+            </div>
+            <div class="form-actions">
+              <button id="analyse-button" class="button is-primary" type="submit">Analyser avec Ollama</button>
+            </div>
+            <p class="help mt-3">Autorisez les notifications du navigateur pour être averti lorsqu’une réponse réelle d’Ollama est disponible.</p>
+          </form>
+        </section>
+      </div>
     </div>
-  </section>
+
+    <section class="surface">
+      <div class="surface-head">
+        <h2 class="surface-title">Historique des analyses</h2>
+      </div>
+      <div id="analysis-history"></div>
+    </section>
+  </main>
   <script src="/js/common.js"></script>
   <script src="/js/incidentOptions.js"></script>
   <script src="/js/browserNotification.js"></script>
