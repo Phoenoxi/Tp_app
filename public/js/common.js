@@ -1,4 +1,4 @@
-// Utilitaires partagés : navbar, appels API, messages.
+// Utilitaires partagés : navigation, appels API, messages.
 (function () {
   async function loadNavbar() {
     const holder = document.getElementById('navbar');
@@ -9,7 +9,11 @@
       holder.querySelectorAll('[data-nav]').forEach((a) => {
         if (location.pathname.startsWith(a.dataset.nav)) a.classList.add('is-active');
       });
-    } catch (e) { /* la navbar est facultative pour le reste de la page */ }
+      // Le bandeau du haut reprend le nom de la section active.
+      const active = holder.querySelector('[data-nav].is-active');
+      const label = holder.querySelector('#topbar-section');
+      if (active && label) label.textContent = active.textContent.trim();
+    } catch (e) { /* la navigation est facultative pour le reste de la page */ }
   }
 
   async function api(method, url, body) {

@@ -1,39 +1,49 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="theme-light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Équipements — AI Incident Lab</title>
   <link rel="stylesheet" href="/bulma/bulma.min.css">
+  <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
   <div id="navbar"></div>
-  <section class="section">
-    <div class="container">
-      <div class="level">
-        <div class="level-left"><h1 class="title">Équipements</h1></div>
-        <div class="level-right"><a class="button is-primary" href="/equipment/new">Ajouter un équipement</a></div>
+  <main class="main">
+    <header class="page-head">
+      <div>
+        <p class="eyebrow">Inventaire</p>
+        <h1 class="page-title">Parc informatique</h1>
+        <p class="page-lead">Retrouvez et gérez les équipements associés aux incidents.</p>
       </div>
-      <div id="messages"></div>
-      <div class="field is-grouped">
+      <div class="page-actions"><a class="button is-primary" href="/equipment/new">+ Ajouter un équipement</a></div>
+    </header>
+    <div id="messages"></div>
+    <section class="surface">
+      <h2 class="surface-title">Rechercher dans le parc</h2>
+      <div class="field is-grouped mb-0">
         <div class="control is-expanded">
-          <input id="search" class="input" type="search" placeholder="Rechercher (nom, IP, système, localisation…)" aria-label="Recherche">
+          <input id="search" class="input" type="search" placeholder="Nom, type, adresse IP, système, localisation" aria-label="Recherche">
         </div>
         <div class="control">
           <div class="select"><select id="type" aria-label="Filtrer par type"><option value="">Tous les types</option></select></div>
         </div>
       </div>
-      <p id="status" class="has-text-grey is-hidden"></p>
+    </section>
+
+    <section class="surface surface--flush">
+      <div class="surface-head"><h2 class="surface-title">Équipements enregistrés</h2></div>
+      <p id="status" class="is-hidden"></p>
       <div class="table-container">
-        <table class="table is-fullwidth is-striped is-hoverable">
+        <table class="table is-fullwidth is-hoverable table--equipment">
           <thead>
-            <tr><th>Nom</th><th>Type</th><th>Adresse IP</th><th>Système</th><th>Localisation</th><th>Incidents</th><th>Actions</th></tr>
+            <tr><th>Équipement</th><th>Type</th><th>Adresse IP</th><th>Système</th><th>Localisation</th><th>Incidents</th><th>Actions</th></tr>
           </thead>
           <tbody id="rows"></tbody>
         </table>
       </div>
-    </div>
-  </section>
+    </section>
+  </main>
   <script src="/js/common.js"></script>
   <script src="/js/equipmentList.js"></script>
 </body>
