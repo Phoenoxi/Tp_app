@@ -1,63 +1,58 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="theme-light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Tableau de bord — AI Incident Lab</title>
   <link rel="stylesheet" href="/bulma/bulma.min.css">
+  <link rel="stylesheet" href="/css/app.css">
 </head>
 <body>
   <div id="navbar"></div>
-  <section class="section">
-    <div class="container">
-      <div class="level">
-        <div class="level-left">
-          <div>
-            <h1 class="title">Tableau de bord</h1>
-            <p id="updated" class="subtitle is-6 has-text-grey"></p>
-          </div>
-        </div>
-        <div class="level-right">
-          <button id="refresh" class="button is-primary is-light" type="button">Actualiser</button>
-        </div>
+  <main class="main">
+    <header class="page-head">
+      <div>
+        <p class="eyebrow">Pilotage</p>
+        <h1 class="page-title">Tableau de bord</h1>
+        <p class="page-lead">Suivez les incidents et les décisions du support.</p>
       </div>
+      <div class="page-actions"><button id="refresh" class="button" type="button">Actualiser</button>
+        <a class="button is-primary" href="/incidents/new">+ Nouvel incident</a></div>
+    </header>
+    <div id="messages"></div>
+    <p id="updated" class="muted mb-4"></p>
+    <p id="loading" class="muted">Chargement des statistiques…</p>
 
-      <div id="messages"></div>
-      <p id="loading" class="has-text-grey">Chargement des statistiques…</p>
+    <div id="content" class="is-hidden">
+      <h2 class="section-title">Incidents</h2>
+      <div id="status-cards" class="columns is-multiline"></div>
 
-      <div id="content" class="is-hidden">
-        <h2 class="title is-5">Incidents</h2>
-        <div id="status-cards" class="columns is-multiline"></div>
-
-        <div class="columns">
-          <div class="column is-5">
-            <div class="box">
-              <h3 class="title is-6">Répartition par statut</h3>
-              <div class="is-flex is-align-items-center" style="gap: 1.5rem;">
-                <div id="donut" role="img" aria-label="Répartition des incidents par statut"></div>
-                <ul id="donut-legend" class="is-size-6"></ul>
-              </div>
+      <div class="columns">
+        <div class="column is-5">
+          <div class="box">
+            <h3 class="title is-6">Répartition par statut</h3>
+            <div class="is-flex is-align-items-center" style="gap: 1.5rem;">
+              <div id="donut" role="img" aria-label="Répartition des incidents par statut"></div>
+              <ul id="donut-legend" class="is-size-6"></ul>
             </div>
           </div>
-          <div class="column is-4">
-            <div class="box"><h3 class="title is-6">Par catégorie</h3><div id="by-category"></div></div>
-          </div>
-          <div class="column is-3">
-            <div class="box"><h3 class="title is-6">Par priorité</h3><div id="by-priority"></div></div>
-          </div>
         </div>
-
-        <h2 class="title is-5 mt-5">Analyses IA</h2>
-        <div id="analysis-cards" class="columns is-multiline"></div>
-
-        <h2 class="title is-5 mt-5">Accord technicien / IA</h2>
-        <p class="has-text-grey mb-3">
-          Choix initial du technicien comparé à la suggestion de l’IA, sur les analyses réussies seulement.
-        </p>
-        <div id="agreement" class="columns is-multiline"></div>
+        <div class="column is-4">
+          <div class="box"><h3 class="title is-6">Par catégorie</h3><div id="by-category"></div></div>
+        </div>
+        <div class="column is-3">
+          <div class="box"><h3 class="title is-6">Par priorité</h3><div id="by-priority"></div></div>
+        </div>
       </div>
+
+      <h2 class="section-title mt-5">Analyses IA</h2>
+      <div id="analysis-cards" class="columns is-multiline"></div>
+
+      <h2 class="section-title mt-5">Accord technicien / IA</h2>
+      <p class="muted mb-3">Choix initial du technicien comparé à la suggestion de l’IA, sur les analyses réussies seulement.</p>
+      <div id="agreement" class="columns is-multiline"></div>
     </div>
-  </section>
+  </main>
   <script src="/js/common.js"></script>
   <script src="/js/dashboard.js"></script>
 </body>
